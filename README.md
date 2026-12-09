@@ -8,13 +8,13 @@ A menu-driven console application for managing a small library. It adds and sear
 
 | Menu option | What it does |
 |---|---|
-| 1. Add Book | Adds a book with ID, title, author, genre and quantity |
+| 1. Add Book | Adds a book with a unique ID, title, author, genre and a quantity of 0 or more |
 | 2. Display Books | Lists all books in the catalog |
 | 3. Search Book | Finds books by exact title or author (case-insensitive) |
-| 4. Add Student | Registers a student with ID, name, email and department |
+| 4. Add Student | Registers a student with a unique ID, name, email and department |
 | 5. View Students | Lists all registered students |
-| 6. Borrow Book | Checks that the student and book exist and a copy is available, then decreases the quantity |
-| 7. Return Book | Increases the quantity of the returned book |
+| 6. Borrow Book | Checks that the student and book exist and a copy is available, decreases the quantity, and records the loan |
+| 7. Return Book | Asks for the student ID and book ID; succeeds only if that student borrowed that book, then increases the quantity |
 | 8. Exit | Closes the program |
 
 ## Design
@@ -75,9 +75,8 @@ Tested with OpenJDK. It compiles without warnings and all 8 menu options run cor
 
 ## Possible Improvements
 
-- Validate input so the menu doesn't crash on non-numeric entries (`InputMismatchException`).
 - Save data to a file or database so it persists between runs.
-- Track which student borrowed which book.
+- Show each student's borrowed books, with due dates.
 
 ## Author
 
