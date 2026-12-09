@@ -30,6 +30,19 @@ class Book {
     }
 }
 
+class Loan {
+    private final int studentId;
+    private final int bookId;
+
+    public Loan(int studentId, int bookId) {
+        this.studentId = studentId;
+        this.bookId = bookId;
+    }
+
+    public int getStudentId() { return studentId; }
+    public int getBookId() { return bookId; }
+}
+
 class Student {
     private int id;
     private String name;
@@ -55,6 +68,7 @@ class Student {
 public class LibraryManagementSystem {
     private static ArrayList<Book> books = new ArrayList<>();
     private static ArrayList<Student> students = new ArrayList<>();
+    private static ArrayList<Loan> loans = new ArrayList<>();
     private static Scanner scanner = new Scanner(System.in);
 
     public static void main(String[] args) {
@@ -103,13 +117,17 @@ public class LibraryManagementSystem {
 
     private static void addBook() {
         int id = readInt("Enter Book ID: ");
+        if (findBook(id) != null) {
+            System.out.println("A book with ID " + id + " already exists.");
+            return;
+        }
         System.out.print("Enter Title: ");
         String title = scanner.nextLine();
         System.out.print("Enter Author: ");
         String author = scanner.nextLine();
         System.out.print("Enter Genre: ");
         String genre = scanner.nextLine();
-        int quantity = readInt("Enter Quantity: ");
+        int quantity = readNonNegativeInt("Enter Quantity: ");
         books.add(new Book(id, title, author, genre, quantity));
         System.out.println("Book added successfully!");
     }
@@ -139,6 +157,10 @@ public class LibraryManagementSystem {
 
     private static void addStudent() {
         int id = readInt("Enter Student ID: ");
+        if (findStudent(id) != null) {
+            System.out.println("A student with ID " + id + " already exists.");
+            return;
+        }
         System.out.print("Enter Name: ");
         String name = scanner.nextLine();
         System.out.print("Enter Email: ");
@@ -161,8 +183,8 @@ public class LibraryManagementSystem {
         int studentId = readInt("Enter Student ID: ");
         int bookId = readInt("Enter Book ID: ");
 
-        Student student = students.stream().filter(s -> s.getId() == studentId).findFirst().orElse(null);
-        Book book = books.stream().filter(b -> b.getId() == bookId).findFirst().orElse(null);
+        Student student = findStudent(studentId);
+        Book book = findBook(bookId);
 
         if (student == null) {
             System.out.println("Invalid Student ID.");
@@ -170,18 +192,45 @@ public class LibraryManagementSystem {
             System.out.println("Book not available.");
         } else {
             book.setQuantity(book.getQuantity() - 1);
+            loans.add(new Loan(studentId, bookId));
             System.out.println("Book borrowed successfully!");
         }
     }
 
     private static void returnBook() {
+        int studentId = readInt("Enter Student ID: ");
         int bookId = readInt("Enter Book ID: ");
-        Book book = books.stream().filter(b -> b.getId() == bookId).findFirst().orElse(null);
+        Book book = findBook(bookId);
+        Loan loan = loans.stream()
+                .filter(l -> l.getStudentId() == studentId && l.getBookId() == bookId)
+                .findFirst().orElse(null);
         if (book == null) {
             System.out.println("Invalid Book ID.");
+        } else if (loan == null) {
+            System.out.println("No record of student " + studentId + " borrowing book " + bookId + ".");
         } else {
+            loans.remove(loan);
             book.setQuantity(book.getQuantity() + 1);
             System.out.println("Book returned successfully!");
+        }
+    }
+
+    private static Book findBook(int id) {
+        return books.stream().filter(b -> b.getId() == id).findFirst().orElse(null);
+    }
+
+    private static Student findStudent(int id) {
+        return students.stream().filter(s -> s.getId() == id).findFirst().orElse(null);
+    }
+
+    /** Like readInt, but keeps asking until the number is 0 or more. */
+    private static int readNonNegativeInt(String prompt) {
+        while (true) {
+            int value = readInt(prompt);
+            if (value >= 0) {
+                return value;
+            }
+            System.out.println("Please enter 0 or a positive number.");
         }
     }
 
